@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>FlowSnap tests</title>
+<pre id="results">Running…
+</pre>
+<iframe src="index.html" width="900" height="700"></iframe>
+<script>
+const log=s=>document.querySelector('pre').textContent+=s+'\n'
+const check=(v,msg)=>{if(!v)throw Error(msg);log('PASS '+msg)}
+document.querySelector('iframe').onload=async function(){
+ const win=this.contentWindow,doc=win.document,get=id=>doc.getElementById(id)
+ const count=()=>get('world').querySelectorAll('image').length
+ function capture(id){
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error(id+' timed out '+get('status').textContent)),6000)
+   win.download=blob=>{clearTimeout(timer);resolve(blob)}
+   get(id).click()
+  })
+ }
+ async function pixels(blob){
+  const img=new Image();img.src=URL.createObjectURL(blob);await img.decode()
+  const c=document.createElement('canvas');c.width=200;c.height=100
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0,200,100)
+  const d=ctx.getImageData(0,0,200,100).data
+  let colored=0
+  for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-d[i+1])>35)colored++
+  return colored
+ }
+ try{
+ check(count()===3,'Sample contains three screens')
+ const sample=await capture('png')
+ check(await pixels(sample)>800,'PNG contains rendered sample artwork')
+ const canvas=document.createElement('canvas')
+ canvas.width=200;canvas.height=400
+ const ctx=canvas.getContext('2d');ctx.fillStyle='red';ctx.fillRect(0,0,200,400)
+ const blob=await new Promise(ok=>canvas.toBlob(ok))
+ const imgs=['start','finish'].map(s=>new File([blob],s+'.png',{type:'image/png'}))
+ await win.add(imgs)
+ check(count()===2 && doc.querySelectorAll('[aria-label^="edge "]').length===1,'Batch import and automatic connector')
+ const project=await capture('save')
+ get('undo').click();check(count()===3,'Undo restores example')
+ get('redo').click();check(count()===2,'Redo restores imports')
+ const targets=JSON.parse(await project.text()).items.filter(x=>x.kind==='screen')
+ win.connect(targets[1]);win.connect(targets[0])
+ check(doc.querySelectorAll('[aria-label^="edge "]').length===2,'Reverse connection')
+ get('remove').click()
+ check(doc.querySelectorAll('[aria-label^="edge "]').length===1,'Delete connection')
+ win.confirm=()=>true
+ get('new').click()
+ check(count()===0,'Blank project')
+ const transfer=new DataTransfer()
+ transfer.items.add(new File([project],'test.json'))
+ get('project').files=transfer.files
+ await get('project').onchange({target:get('project')})
+ check(count()===2,'Project reopens with both screenshots')
+ for(const id of ['svg','png'])check(await pixels(await capture(id))>1000,id+' embeds imported pixels')
+ log('COMPLETE')
+ }catch(e){log('FAIL '+e.message)}
+ win.onbeforeunload=null
+}
+</script>
+

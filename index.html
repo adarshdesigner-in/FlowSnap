@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowSnap — Screenshot flow editor</title>
+<link rel="stylesheet" href="style.css">
+<header>
+<strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f35228"/><path d="M8 22V12Q8 9 11 9H23M8 17H17" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><circle cx="23" cy="22" r="3" fill="white"/></svg>FlowSnap</strong>
+<div class="menu"><button id="file" title="Project menu" aria-expanded="false">File ﹀</button><div id="files" hidden><button id="new">New blank flow</button><button id="sample">Load example</button><button id="open">Open project…</button><button id="save">Save project</button></div></div>
+<input id="title" aria-label="Flow title" maxlength="60" value="Trail discovery">
+<div class="history"><button id="undo" data-i="undo" title="Undo (Ctrl + Z)"></button><button id="redo" data-i="redo" title="Redo (Ctrl + Shift + Z)"></button></div>
+<button id="import" data-i="plus">Add screens</button>
+<div class="menu"><button id="export" data-i="download" aria-expanded="false">Export</button><div id="exports" hidden><button id="png">PNG image · 2×</button><button id="svg">SVG diagram</button><button id="pdf">Print / Save PDF</button></div></div>
+</header>
+<main>
+<svg id="board" tabindex="0" aria-label="Flow canvas. Tab to a screen, use arrows to move and Enter to edit."><g id="world"></g></svg>
+<div id="tools" class="float">
+<button data-tool="select" data-i="cursor" title="Select and move (V)"></button>
+<button data-tool="hand" data-i="hand" title="Pan (H)"></button><em></em>
+<button data-tool="connect" data-i="arrow" title="Connect two items (C)"></button>
+<button data-tool="decision" data-i="diamond" title="Add decision (D)"></button>
+<button data-tool="note" data-i="note" title="Add note (N)"></button><em></em>
+<button id="layout" data-i="layout" title="Arrange into columns"></button>
+</div>
+<div id="empty" hidden><h1>Start with screenshots</h1><p>Drop PNG, JPEG or WebP files here, or paste an image.</p><button id="choose">Choose screens</button></div>
+<div class="float" id="zoom"><button id="minus" title="Zoom out">−</button><output id="percent"></output><button id="plus" title="Zoom in">+</button><em></em><button id="fit" title="Fit flow (F)" data-i="fit"></button></div>
+<div id="context" class="float" hidden><button id="edit" data-i="edit">Edit</button><button id="remove" data-i="trash">Delete</button></div>
+<div id="status" role="status"></div>
+<button id="help" class="float" title="Help and shortcuts">?</button>
+</main>
+<input type="file" hidden id="pictures" accept="image/png,image/jpeg,image/webp" multiple>
+<input type="file" hidden id="project" accept=".json">
+<dialog id="editor"><form id="form"><h2 id="heading"></h2><label for="label">Text</label><textarea rows="3" id="label" maxlength="100"></textarea><footer><button type="button" id="cancel">Cancel</button><button class="primary">Done</button></footer></form></dialog>
+<dialog id="tips"><h2>Working with flows</h2><p>Use File → New blank flow to replace the example. Drop, paste or add screenshots in sequence. Each batch starts as a connected row.</p><p>Drag items to move them. Select a line or screen and choose Edit to rename it. Choose Connect (C), then the source and destination. Choose Decision (D) or Note (N), then tap the canvas.</p><p>Drag empty space to pan. Scroll to zoom, or press F to fit. Tab through items, Enter to edit, arrows to nudge, Delete to remove. Escape returns to Select.</p><p>Use File → Save project for an editable local copy. Export gives you a shareable diagram. Changes live in this tab until saved.</p><button class="primary" id="close">Got it</button></dialog>
+<div id="paper"></div>
+<script src="sample.js"></script><script src="app.js"></script>
+</html>

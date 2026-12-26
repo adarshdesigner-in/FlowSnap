@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+:root{--ink:#222526;--orange:#e9481b;--border:#e1e1de;--bar:72px}
+body{margin:0;font:14px "Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden}
+header,strong,button,.float,footer,.history{display:flex;align-items:center;gap:8px}
+header{height:var(--bar);padding:0 24px;border-bottom:1px solid var(--border);position:relative;z-index:5;background:white}
+strong{font-size:22px;letter-spacing:-1px;border-right:1px solid var(--border);padding-right:22px;margin-right:6px}
+button,input,textarea{font:inherit;color:inherit}
+button{border:none;background:none;justify-content:center;font-weight:600;cursor:pointer;min-height:38px;min-width:38px;border-radius:9px;padding:0 10px}
+button:hover{background:#f0f1ef}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #2962c5}
+#title{font-weight:600;border:1px solid transparent;padding:9px;min-width:30px;width:min(220px,21vw);border-radius:8px;text-overflow:ellipsis}
+#title:hover,#title:focus{border-color:#dadbd9}
+.history{margin-left:auto;gap:2px;margin-right:10px}
+#import{border:1px solid #d6d7d5;padding:0 15px;background:white}
+#import:hover{background:#fafafa}
+#export,.primary,#choose{background:#e64316;color:white;padding:0 18px}
+#export:hover,.primary:hover,#choose:hover{background:#bd3510}
+.menu{position:relative}
+.menu div,.float,dialog{border:1px solid var(--border);box-shadow:0 3px 6px #2221,0 10px 28px #27231c0a;background:white;border-radius:14px;padding:6px}
+.menu div{position:absolute;top:46px;min-width:190px}
+#exports{right:0}.menu div button{width:100%;justify-content:start}
+main{height:calc(100dvh - var(--bar));position:relative;background:#f8f8f6}
+#board{width:100%;height:100%;touch-action:none;background-image:radial-gradient(#d9dad6 1px,transparent 1px);background-size:20px 20px;outline:none;user-select:none}
+#board.drag{background-color:#ffe6dc}
+.float,#status,#empty{position:absolute;gap:2px}
+#tools,#status,#empty,#context{left:50%;transform:translateX(-50%)}
+#tools{top:20px}
+button[aria-pressed=true]{background:#ffebe2;color:#ca3810}
+em{height:22px;width:1px;background:var(--border);margin:0 5px}
+#zoom{bottom:20px;left:22px;padding:4px}
+#percent{min-width:46px;text-align:center;font-size:13px;font-weight:600}
+#plus,#minus{font-size:21px;font-weight:400}
+#help{bottom:22px;right:22px;width:42px;height:42px;font-size:17px;border-radius:50%}
+#context{bottom:20px;padding:4px}
+#remove{color:#ba321c}
+#status{top:86px;background:#242627;color:white;border-radius:12px;padding:9px 15px;text-align:center;pointer-events:none;max-width:90%;width:max-content}
+#status:empty,[hidden],#paper{display:none!important}
+#empty{top:50%;transform:translate(-50%,-50%);text-align:center;width:min(400px,86%);background:#f8f8f6;padding:20px}
+#choose{margin:20px auto}
+dialog{padding:25px;width:min(440px,94%);line-height:1.55}dialog::backdrop{background:#17191860}h2{margin:0 0 14px}
+textarea{display:block;width:100%;padding:12px;border:1px solid #aaa;border-radius:9px;margin:8px 0;resize:vertical}
+footer{justify-content:end;margin-top:18px}
+[data-id]{cursor:pointer;outline:none}
+[data-id]:focus-visible .rim,[data-id].chosen .rim{stroke:#f35228;stroke-width:3}
+[data-id]:hover .rim{stroke:#f35228}
+@media(max-width:800px){header{padding:0 10px;gap:3px}strong{font-size:0;padding:0;border:none;gap:0;margin:0}.history{margin-right:0}#tools{top:12px}#zoom{bottom:12px;left:10px}#help{bottom:14px;right:10px}#context{bottom:70px}#import,#export{padding:0 10px}}
+@media(max-width:590px){:root{--bar:104px}header{align-content:center;flex-wrap:wrap}#title{flex:1;width:0}.history{gap:0}#import{margin-left:auto;width:55%}#export{min-width:110px}#tools{padding:4px;gap:0}#tools button{min-width:36px;padding:0 8px}#files{left:-30px}}
+@media print{body{overflow:visible}header,main,dialog{display:none!important}#paper{display:block!important}#paper svg{width:100%;height:90vh}@page{size:landscape;margin:8mm}}
+@media(min-width:700px) and (max-width:800px){strong{font-size:19px;gap:6px}#title{width:18vw}}
+@media(max-width:590px){
+ header{display:grid;grid-template-columns:32px auto minmax(0,1fr) auto;gap:5px}
+ #title{width:100%}#import{grid-column:1/4;width:100%}#export{width:100%;min-width:0}
+ #tools button{min-height:42px;min-width:40px}
+ #files{top:41px}
+}
+@media(max-width:430px){#context{bottom:68px}}
+#empty{pointer-events:none}#choose{pointer-events:auto}
