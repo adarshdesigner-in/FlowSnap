@@ -7,7 +7,7 @@ Turn a sequence of screenshots into an editable user-flow diagram. Runs in the b
 Open index.html in a modern desktop browser. The hiking example is original sample artwork. Add your own screens to replace the untouched example, or start with File → New blank flow.
 
 1. Drop PNG, JPEG or WebP files in journey order. Each batch becomes a connected row. You can also paste screenshots.
-2. Drag screens to position them. Drag the background to pan and scroll to zoom. F fits the whole diagram.
+2. Drag screens to position them. Select a screen and choose Focus to enlarge it. Choose Connect on the selection to start a path from there. Drag the background to pan and scroll to zoom. F fits the whole diagram.
 3. Choose Connect (C), then the starting and ending items. Select an arrow and choose Edit to describe the action.
 4. Place a decision (D) and connect it to two destinations. Label the paths Yes and No. Add notes (N) for design feedback.
 5. Rename the flow in the header. File → Save project downloads an editable .flowsnap.json with embedded images. File → Open project restores it.

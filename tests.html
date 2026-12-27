@@ -26,6 +26,18 @@ document.querySelector('iframe').onload=async function(){
  }
  try{
  check(count()===3,'Sample contains three screens')
+ const startZoom=get('percent').textContent
+ const selectScreen=()=>get('world').querySelector('image').dispatchEvent(new win.PointerEvent('pointerdown',{bubbles:true,pointerId:1}))
+ const board=get('board')
+ const original=board.setPointerCapture
+ board.setPointerCapture=()=>{}
+ selectScreen()
+ board.dispatchEvent(new win.PointerEvent('pointerup',{pointerId:1}))
+ board.setPointerCapture=original
+ get('focusItem').click()
+ check(parseInt(get('percent').textContent)>parseInt(startZoom),'Focus enlarges a single screen')
+ get('fit').click()
+ check(get('percent').textContent===startZoom,'Fit returns to overview')
  const sample=await capture('png')
  check(await pixels(sample)>800,'PNG contains rendered sample artwork')
  const canvas=document.createElement('canvas')
@@ -36,8 +48,8 @@ document.querySelector('iframe').onload=async function(){
  await win.add(imgs)
  check(count()===2 && doc.querySelectorAll('[aria-label^="edge "]').length===1,'Batch import and automatic connector')
  const project=await capture('save')
- get('undo').click();check(count()===3,'Undo restores example')
- get('redo').click();check(count()===2,'Redo restores imports')
+ get('undo').click();check(count()===3&&!get('example').hidden,'Undo restores example and badge')
+ get('redo').click();check(count()===2&&get('example').hidden,'Redo restores imports and project mode')
  const targets=JSON.parse(await project.text()).items.filter(x=>x.kind==='screen')
  win.connect(targets[1]);win.connect(targets[0])
  check(doc.querySelectorAll('[aria-label^="edge "]').length===2,'Reverse connection')

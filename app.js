@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const icons={
+ save:'M4 3h13l4 4v14H3V3ZM8 3v6h8V3M7 21v-8h10v8',
  cursor:'M5 3l15 10-7 1-4 7z',hand:'M7 12V6a1.5 1.5 0 013 0v5-7a1.5 1.5 0 013 0v7-6a1.5 1.5 0 013 0v6-3a1.5 1.5 0 013 0v7q0 6-6 6h-1q-3 0-5-3l-4-6q0-3 4 0Z',
  arrow:'M3 18h5q4 0 4-4v-4q0-4 4-4h5m-4-4 4 4-4 4',diamond:'M12 2l10 10-10 10L2 12Z',note:'M4 4h16v11l-5 5H4ZM14 20v-6h6M8 9h8',
  layout:'M3 4h7v16H3zM14 4h7v16h-7z',undo:'M9 5l-6 6 6 6M3 11h11q7 0 7 8',redo:'M15 5l6 6-6 6M21 11H10q-7 0-7 8',
@@ -24,14 +25,15 @@ let past=[],future=[],timer
 const find=id=>data.find(n=>n.id===id)
 const nodes=()=>data.filter(n=>n.kind!=='edge')
 const size=n=>n.kind==='screen'?[280,n.h]:n.kind==='note'?[220,156]:[212,164]
-const clone=()=>({items:data.map(n=>({...n})),title:$('title').value})
+let exampleActive=true
+const clone=()=>({exampleActive,items:data.map(n=>({...n})),title:$('title').value})
 function remember(s=clone()){
  past.push(s);if(past.length>40)past.shift()
- future=[];dirty=true
+ future=[];dirty=true;exampleActive=false
 }
 function historyStep(a,b){
- if(!a.length)return
- b.push(clone());const state=a.pop();data=state.items;$('title').value=state.title;dirty=true;selected=null;mode('select');draw()
+ if(!a.length||drag)return
+ b.push(clone());const state=a.pop();data=state.items;exampleActive=state.exampleActive;$('title').value=state.title;dirty=true;selected=null;mode('select');fit()
 }
 function hint(msg='',hold=false){
  clearTimeout(timer);$('status').textContent=msg
@@ -63,17 +65,30 @@ function link(n){
  const sx=horiz?(Math.sign(X-x)||1):0,sy=horiz?0:(Math.sign(Y-y)||1)
  const p=x+sx*(w/2+6),q=y+sy*(h/2+6),r=X-sx*(u/2+10),s=Y-sy*(v/2+10)
  const m=(p+r)/2,j=(q+s)/2
- const path='M'+p+' '+q+' C'+(horiz?m:p)+' '+(horiz?q:j)+' '+(horiz?m:r)+' '+(horiz?s:j)+' '+r+' '+s
+ const reverse=data.some(other=>other.from===n.to&&other.to===n.from)
+ const offset=reverse?80:0
+ const path='M'+p+' '+q+' C'+(horiz?m:p+offset*sy)+' '+(horiz?q-offset*sx:j)+' '+(horiz?m:r+offset*sy)+' '+(horiz?s-offset*sx:j)+' '+r+' '+s
  const g=group(n)
  el(g,'path',{d:path,stroke:'transparent','stroke-width':24,fill:'none'})
  el(g,'path',{d:path,stroke:'#676863','stroke-width':2.4,'marker-end':'url(#tip)',fill:'none',class:'rim'})
  if(n.label){
+ const lx=m+offset*.75*sy,ly=j-offset*.75*sx
  const width=Math.min(154,n.label.length*8.5+26)
- el(g,'rect',{x:m-width/2,y:j-36,width,height:28,rx:14,fill:'#fff',stroke:'#deded9'})
- el(g,'text',{x:m,y:j-17,'font-size':14,'text-anchor':'middle',...(n.label.length>15?{textLength:138,lengthAdjust:'spacingAndGlyphs'}:{})},n.label)
+ el(g,'rect',{x:lx-width/2,y:ly-36,width,height:28,rx:14,fill:'#fff',stroke:'#deded9'})
+ el(g,'text',{x:lx,y:ly-17,'font-size':14,'text-anchor':'middle',...(n.label.length>15?{textLength:138,lengthAdjust:'spacingAndGlyphs'}:{})},n.label)
  }
 }
+function overview(){
+ const screens=nodes().filter(n=>n.kind==='screen').length
+ const links=data.length-nodes().length
+ $('example').hidden=!exampleActive
+ $('purpose').textContent=exampleActive?'Turn screenshots into a user flow':screens+' screen'+(screens===1?'':'s')+' · '+links+' connection'+(links===1?'':'s')
+ $('explain').textContent=exampleActive?'Try the example or add your own screens to replace it.':data.length?'Drag to move. Select a screen or arrow to edit it.':'Add screenshots in order to connect them automatically.'
+ $('focusItem').hidden=$('join').hidden=find(selected)?.kind==='edge'
+ $('quickSave').classList.toggle('changed',dirty)
+}
 function draw(){
+ overview()
  world.replaceChildren()
  world.setAttribute('font-family','Segoe UI, Arial, sans-serif')
  world.setAttribute('fill','#292a28')
@@ -93,7 +108,8 @@ function draw(){
      el(g,'rect',{...box,fill:'none',stroke:'#21251d','stroke-opacity':.4,'stroke-width':1.4,class:'rim'})
      el(g,'rect',{x:0,y:-43,width:33,height:27,rx:7,fill:'#282925'})
      el(g,'text',{x:16,y:-24,fill:'#fff','font-size':14,'text-anchor':'middle'},String(++count).padStart(2,'0'))
-     el(g,'text',{x:44,y:-23,'font-size':18,'font-weight':600},n.label)
+     const title=el(g,'text',{x:44,y:-23,'font-size':18,'font-weight':600},n.label)
+     if(title.getComputedTextLength()>238){title.setAttribute('textLength',236);title.setAttribute('lengthAdjust','spacingAndGlyphs')}
    }else if(n.kind==='note'){
      el(g,'rect',{width:w,height:h,rx:8,fill:'#fff1ae',stroke:'#e9ce60',class:'rim'})
      words(g,n.label,w/2,h/2,20)
@@ -116,15 +132,36 @@ function view(){
  world.setAttribute('transform','translate('+dx+' '+dy+') scale('+k+')')
  $('percent').textContent=Math.round(k*100)+'%'
 }
+function workArea(){
+ const top=$('overview').offsetHeight+28
+ const bottom=$('tools').offsetHeight+40+(board.clientWidth<850?48:0)
+ return {top,space:Math.max(105,board.clientHeight-top-bottom)}
+}
 function fit(){
  const r=bounds(),W=board.clientWidth,H=board.clientHeight
- k=data.length?Math.max(.02,Math.min(1.3,(W-24)/r.w,(H-130)/r.h)):1
- dx=(W-r.w*k)/2-r.x*k;dy=(H-r.h*k)/2-r.y*k+10;view()
+ const {top,space}=workArea()
+ k=data.length?Math.max(.02,Math.min(1.3,(W-20)/r.w,space/r.h)):1
+ dx=(W-r.w*k)/2-r.x*k;dy=top+(space-r.h*k)/2-r.y*k;view()
 }
 function zoom(f,x=board.clientWidth/2,y=board.clientHeight/2){
  const z=Math.max(.02,Math.min(4,k*f))
  dx=x-(x-dx)*z/k;dy=y-(y-dy)*z/k;k=z;view()
 }
+$('focusItem').onclick=()=>{
+ const n=find(selected)
+ if(!n||n.kind==='edge')return
+ const [w,h]=size(n),{top,space}=workArea(),margin=n.kind==='screen'?50:0
+ k=Math.max(.02,Math.min(2.5,(board.clientWidth-42)/w,(space-20)/(h+margin)))
+ dx=board.clientWidth/2-(n.x+w/2)*k
+ dy=top+space/2-(n.y+(h-margin)/2)*k
+ selected=null;draw()
+}
+$('join').onclick=()=>{
+ const start=find(selected)
+ if(!start||start.kind==='edge')return
+ mode('connect');connect(start)
+}
+$('quickSave').onclick=()=>$('save').click()
 function mode(next){
  tool=next;source=null;selected=null
  document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===next))
@@ -141,7 +178,7 @@ function edit(n=find(selected),fresh=false){
  $('form').onsubmit=e=>{
   e.preventDefault()
   const value=label.value.trim()
-  if(!value&&label.required)return
+  if(!value&&label.required){label.value='';label.reportValidity();return}
   remember();if(fresh)data.push(n)
   n.label=value;$('editor').close();mode('select');selected=n.id;draw()
  }
@@ -155,6 +192,7 @@ function connect(n){
  if(!n||n.kind==='edge')return
  if(!source){source=n.id;hint('Choose the destination',true);draw();return}
  if(source===n.id||data.some(e=>e.from===source&&e.to===n.id)){hint('Choose another destination',true);return}
+ if(!find(source)){mode('select');return}
  const e=edge(find(source),n);remember();data.unshift(e);mode('select');selected=e.id;draw();hint('Connected · Edit to add a label')
 }
 function pos(e){
@@ -163,6 +201,7 @@ function pos(e){
 }
 board.onpointerdown=e=>{
  if(drag||e.button!==0)return
+ board.focus({preventScroll:true})
  const n=find(e.target.closest('[data-id]')?.dataset.id)
  const [x,y]=pos(e)
  if(tool==='connect')return connect(n)
@@ -222,7 +261,7 @@ document.onkeydown=e=>{
  const n=find(focus||selected)
  if(!n)return
  if(focus)selected=focus
- if(key==='delete')remove()
+ if(key==='delete'){remove();mode('select')}
  if(focus&&key==='enter'){e.preventDefault();tool==='connect'?connect(n):edit(n)}
  if(key.startsWith('arrow')&&n.kind!=='edge'){
   e.preventDefault();remember();const step=e.shiftKey?10:1
@@ -238,12 +277,12 @@ function menus(which){
  }
 }
 document.addEventListener('click',e=>menus(e.target.closest('button')?.id))
-function reset(list,title){
+function reset(list,title,isExample=false){
  if(dirty&&!confirm('Replace unsaved changes? Save a project first to keep them.'))return
- data=list;past=[];future=[];$('title').value=title;dirty=false;mode('select');fit()
+ exampleActive=isExample;data=list;past=[];future=[];$('title').value=title;dirty=false;mode('select');fit()
 }
-$('title').oninput=()=>dirty=true
-$('new').onclick=()=>reset([],'Untitled flow');$('sample').onclick=()=>reset(sample(),'Trail discovery')
+$('title').oninput=()=>{dirty=true;exampleActive=false;overview()}
+$('new').onclick=()=>reset([],'Untitled flow');$('sample').onclick=()=>reset(sample(),'Trail discovery',true)
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
 const readImage=src=>new Promise((ok,fail)=>{const img=new Image();img.onload=()=>ok(img);img.onerror=fail;img.src=src})
 async function add(files){
@@ -265,7 +304,7 @@ async function add(files){
  }
  if(!batch.length)return hint('Could not read these images.')
  remember()
- if(data.length&&nodes().every(n=>n.sample!==undefined)&&past.length===1&&$('title').value==='Trail discovery'){
+ if(past.at(-1).exampleActive){
    data=[];$('title').value='Untitled flow'
  }
  arrange(batch,data.length?Math.max(...nodes().map(n=>n.y+size(n)[1]))+160:0)
@@ -309,7 +348,7 @@ function download(blob,suffix){
 }
 $('save').onclick=()=>{
  download(new Blob([JSON.stringify({version:1,title:$('title').value,items:data})],{type:'application/json'}),'.flowsnap.json')
- dirty=false;hint('Project download requested')
+ dirty=false;overview();hint('Project download requested')
 }
 function diagram(){
  const r=bounds(),root=document.createElementNS(ns,'svg')
