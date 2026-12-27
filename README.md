@@ -2,6 +2,10 @@
 
 Turn a sequence of screenshots into an editable user-flow diagram. Runs in the browser without an account, tracking scripts, package installs or an upload server.
 
+[**Open FlowSnap**](https://adarshdesigner-in.github.io/FlowSnap/) · [Release notes](https://github.com/adarshdesigner-in/FlowSnap/releases/latest)
+
+![Creative Export with the Night palette and two hiking screens](docs/FlowSnap-studio.png)
+
 ## Try it
 
 Open index.html in a modern desktop browser. The hiking example is original sample artwork. Add your own screens to replace the untouched example, or start with File → New blank flow.
@@ -26,3 +30,7 @@ Serve the directory locally with Python and open tests.html on the same server.
 The dependency-free test page exercises the sample, synthetic PNG imports, connections, history, saving, reopening and rendered export pixels. Include a small fictional example and browser details with a bug report.
 
 MIT licensed. See LICENSE.
+
+## Creative cards
+
+Choose **Export → Creative card · 4:5**. Pick one or two screens, edit the headline and action label, then select a palette or choose custom colors. Download a 1200 × 1500 PNG for a portfolio or social post. The preview uses the same canvas as the download. Screen names come from the diagram. Card settings reset when you close the panel and are not stored in the project. For branches, decisions and notes, use the full diagram export.

@@ -40,6 +40,27 @@ document.querySelector('iframe').onload=async function(){
  check(get('percent').textContent===startZoom,'Fit returns to overview')
  const sample=await capture('png')
  check(await pixels(sample)>800,'PNG contains rendered sample artwork')
+ const cardReady=async()=>{
+  for(let i=0;i<100&&get('saveCard').disabled;i++)await new Promise(r=>setTimeout(r,30))
+  check(!get('saveCard').disabled,'Card preview ready')
+ }
+ get('creative').click()
+ await cardReady()
+ check(get('studio').open&&get('actionText').value==='Get started','Card uses sample connection')
+ get('studio').querySelector('[data-theme="Night"]').click()
+ const corner=()=>Array.from(get('proof').getContext('2d').getImageData(0,0,1,1).data).join(',')
+ check(corner()==='21,32,57,255','Night palette changes preview background')
+ get('ground').value='#223355'
+ get('ground').dispatchEvent(new win.Event('input',{bubbles:true}))
+ check(corner()==='34,51,85,255','Custom background reaches canvas')
+ const card=await capture('saveCard'),bitmap=await createImageBitmap(card)
+ check(bitmap.width===1200&&bitmap.height===1500&&await pixels(card)>1000,'Portrait card renders and downloads')
+ bitmap.close()
+ get('lastShot').value='-1'
+ get('lastShot').dispatchEvent(new win.Event('input',{bubbles:true}))
+ await cardReady()
+ check(get('arrowStyle').disabled,'Single screen disables arrow')
+ get('dismissCard').click()
  const canvas=document.createElement('canvas')
  canvas.width=200;canvas.height=400
  const ctx=canvas.getContext('2d');ctx.fillStyle='red';ctx.fillRect(0,0,200,400)
@@ -69,4 +90,3 @@ document.querySelector('iframe').onload=async function(){
  win.onbeforeunload=null
 }
 </script>
-

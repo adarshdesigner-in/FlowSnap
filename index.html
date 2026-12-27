@@ -9,7 +9,7 @@
 <span id="example">Example</span><input id="title" aria-label="Flow title" maxlength="60" value="Trail discovery">
 <div class="history"><button id="undo" data-i="undo" title="Undo (Ctrl + Z)"></button><button id="redo" data-i="redo" title="Redo (Ctrl + Shift + Z)"></button></div>
 <button id="quickSave" data-i="save" title="Save editable project (Ctrl + S)">Save</button>
-<div class="menu"><button id="export" data-i="download" aria-expanded="false">Export</button><div id="exports" hidden><button id="png">PNG image · up to 2×</button><button id="svg">SVG diagram</button><button id="pdf">Print / Save PDF</button></div></div>
+<div class="menu"><button id="export" data-i="download" aria-expanded="false">Export</button><div id="exports" hidden><button id="creative">Creative card · 4:5</button><button id="png">PNG image · up to 2×</button><button id="svg">SVG diagram</button><button id="pdf">Print / Save PDF</button></div></div>
 </header>
 <main>
 <section id="overview">
@@ -37,5 +37,22 @@
 <dialog id="editor"><form id="form"><h2 id="heading"></h2><label for="label">Text</label><textarea rows="3" id="label" maxlength="100"></textarea><footer><button type="button" id="cancel">Cancel</button><button class="primary">Done</button></footer></form></dialog>
 <dialog id="tips"><h2>Working with flows</h2><p>Add screens replaces the untouched example. Once you edit it, new screenshots appear in a separate row. Use File → New blank flow to clear the example. Drop, paste or add screenshots in sequence. Each batch starts as a connected row.</p><p>Select a screen and choose Focus to enlarge it. Use Fit flow to see the whole diagram again. Drag items to move them. Select a line or screen and choose Edit to rename it. Choose Connect (C), then the source and destination. Choose Decision (D) or Note (N), then tap the canvas.</p><p>Drag empty space to pan. Scroll to zoom, or press F to fit. Tab through items, Enter to edit, arrows to nudge, Delete to remove. Escape returns to Select.</p><p>Use Save for an editable local copy. Export gives you a shareable diagram. Changes live in this tab until saved.</p><button class="primary" id="close">Got it</button></dialog>
 <div id="paper"></div>
-<script src="sample.js"></script><script src="app.js"></script>
+<dialog id="studio" aria-labelledby="studioHeading">
+ <div class="studioTop"><h2 id="studioHeading">Creative export</h2><button id="dismissCard" aria-label="Close creative export">✕</button></div>
+ <div class="studioGrid">
+  <div class="proof"><canvas id="proof" width="1200" height="1500" aria-label="Card preview"></canvas><small>PNG · 1200 × 1500 · 4:5</small></div>
+  <div class="settings">
+   <div class="pair"><label>First screen<select id="firstShot"></select></label><label>Second screen<select id="lastShot"></select></label></div>
+   <label>Title<input id="headline" maxlength="64"></label>
+   <label>Subtitle<input id="deck" maxlength="100" placeholder="What changes between screens?"></label>
+   <div class="pair"><label>Brand<input id="brand" value="FlowSnap" maxlength="24"></label><label>Footer<input id="credit" maxlength="52" placeholder="Name or website"></label></div>
+   <div class="pair"><label>Arrow label<input id="actionText" maxlength="28"></label><label>Arrow style<select id="arrowStyle"><option>Solid</option><option>Dashed</option><option>Double</option><option>None</option></select></label></div>
+   <div class="themes"><button data-theme="Mint">Mint</button><button data-theme="Peach">Peach</button><button data-theme="Night">Night</button></div>
+   <div class="colors"><label>Background<input type="color" id="ground"></label><label>Text<input type="color" id="inkColor"></label><label>Brand<input type="color" id="brandColor"></label><label>Arrow<input type="color" id="accentColor"></label></div>
+   <small id="cardStatus" role="status"></small>
+  </div>
+ </div>
+ <footer><button id="restoreCard">Reset card</button><button class="primary" id="saveCard" data-i="download">Download PNG</button></footer>
+</dialog>
+<script src="sample.js"></script><script src="app.js"></script><script src="creative.js"></script>
 </html>
